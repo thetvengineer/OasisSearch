@@ -1,0 +1,17 @@
+[Unit]
+Description=Index media files for Oasis Search
+After=network.target mariadb.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/katu-search
+EnvironmentFile=/etc/katu-search/katu-search.env
+ExecStart=/opt/katu-search/venv/bin/python /opt/katu-search/index_media.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/data1/storagepools

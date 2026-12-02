@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oasis Story and Video Search</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.45 system-ui, sans-serif; color: #172033; background: #f3f5f8; }
+    body { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+    h1 { margin-bottom: 6px; font-size: 1.7rem; }
+    .sub { color: #526071; margin-top: 0; }
+    form { display: flex; gap: 10px; margin: 24px 0; }
+    input[type=search] { flex: 1; min-width: 0; padding: 12px; border: 1px solid #aab5c3; border-radius: 8px; font: inherit; }
+    button { padding: 11px 18px; border: 0; border-radius: 8px; background: #165dba; color: white; font: inherit; cursor: pointer; }
+    .card { background: white; border: 1px solid #dce2e9; border-radius: 10px; padding: 18px; margin: 14px 0; box-shadow: 0 2px 7px #18283a0b; }
+    .meta { color: #536273; font-size: .92rem; }
+    .script { white-space: pre-wrap; max-height: 15rem; overflow: auto; background: #f7f8fa; border-radius: 6px; padding: 12px; }
+    .files { margin: 8px 0 0; padding-left: 20px; overflow-wrap: anywhere; }
+    .files li { margin: 5px 0; }
+    .missing { color: #6b7280; }
+    .notice { padding: 12px; border-radius: 8px; background: #fff4d6; }
+    @media (max-width: 600px) { form { flex-direction: column; } button { width: 100%; } }
+  </style>
+</head>
+<body>
+  <h1>Oasis Story and Video Search</h1>
+  <p class="sub">Search story titles, scripts, and Oasis IDs. Download links appear when a listed filename is found in the server’s media folder.</p>
+  <form method="get" action="/">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search a story, phrase, or Oasis ID" aria-label="Search stories" autofocus>
+    <button type="submit">Search</button>
+  </form>
+  {% if error %}<p class="notice">{{ error }}</p>{% endif %}
+  {% if query and not error %}
+    <p class="meta">Showing up to 50 results for <strong>{{ query }}</strong>.</p>
+    {% if not results %}<p>No matching stories found. Try a shorter phrase or another keyword.</p>{% endif %}
+    {% for row in results %}
+      <article class="card">
+        <h2>{{ row.story_title or row.external_title or "Untitled story" }}</h2>
+        <p class="meta">Oasis ID: {{ row.oasis_story_id }}{% if row.duration %} · Duration: {{ row.duration }}{% endif %}{% if row.media_status %} · {{ row.media_status }}{% endif %}{% if row.last_updated %} · Updated: {{ row.last_updated }}{% endif %}</p>
+        {% if row.external_title and row.external_title != row.story_title %}<p><strong>External title:</strong> {{ row.external_title }}</p>{% endif %}
+        {% if row.video_names %}
+          <strong>Related videos</strong>
+          <ul class="files">
+            {% for item in row.video_items %}
+              <li><strong>{{ item.name }}</strong>
+                {% if item.matches %}
+                  {% for media in item.matches %}<a href="{{ url_for('download', file_id=media.id) }}">Download{% if item.matches|length > 1 %} copy {{ loop.index }}{% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+                {% else %}<span class="missing">No matching file found under the configured media folder.</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if row.video_path_references %}<p class="meta"><strong>Archive reference:</strong> {{ row.video_path_references }}</p>{% endif %}
+        {% if row.story_script_text %}<details><summary>Story script</summary><p class="script">{{ row.story_script_text }}</p></details>{% endif %}
+      </article>
+    {% endfor %}
+  {% endif %}
+</body>
+</html>

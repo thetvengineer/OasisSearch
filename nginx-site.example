@@ -1,0 +1,26 @@
+# Example Nginx site. Set server_name and the media alias to match the server.
+server {
+    listen 80;
+    server_name _;
+
+    allow 10.0.0.0/8;
+    deny all;
+
+    client_max_body_size 1m;
+
+    # Nginx sends large video files directly; the app can only request these internal URLs.
+    location /_protected_media/ {
+        internal;
+        alias /data1/storagepools/;
+        add_header X-Content-Type-Options nosniff;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
