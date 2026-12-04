@@ -236,3 +236,7 @@ The one-shot inventory service normally shows inactive after a successful comple
 - Commit code, SQL schema/import templates with non-sensitive paths, this README, and a sanitized example configuration only.
 - Before publishing, review the SQL import path and Nginx allowlist for internal environment details.
 - The data and app have operational value but have not been validated by restoring the backup in SQL Server. The parser-based backup extraction and archive-listing matches were checked as a practical index, not as a restore-validated database.
+
+## Reusable backup-to-CSV recipe
+
+For applying the workflow to another compatible Oasis backup and media set, see `BACKUP_TO_CSV_RECIPE.md` in the application package or `Oasis_Backup_to_Search_Recipe.md` alongside this README. The recipe calls out schema, station filter, relationship, LOB, media inventory, and validation choices that must be confirmed for each source.
